@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Aplikasi TOKO NIFA</title>
+  <!-- Library untuk mengubah HTML menjadi gambar -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 10px; margin: 0; background-color: #f4f4f4; color: #333; }
+    h1 { color: #2c3e50; text-align: center; margin-bottom: 20px; }
+
+    /* Navigasi */
+    nav { background-color: #34495e; padding: 10px 0; display: flex; justify-content: center; flex-wrap: wrap; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    nav button {
+      margin: 5px 10px;
+      padding: 10px 15px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1em;
+      transition: background-color 0.3s ease;
+    }
+    nav button:hover { background-color: #2980b9; }
+    nav button.active { background-color: #e67e22; font-weight: bold; }
+    nav button:disabled { background-color: #7f8c8d; cursor: not-allowed; }
+    nav .user-info {
+        color: white;
+        margin-left: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .role-badge {
+        background-color: #e74c3c;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 0.8em;
+        font-weight: bold;
+    }
+    .role-badge.admin { background-color: #27ae60; }
+
+    /* Section umum */
+    section {
+        display: none;
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    h2 { color: #34495e; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 0; margin-bottom: 20px; }
+
+    /* Alert peringatan */
+    .warning-message {
+        background-color: #f39c12;
+        color: white;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 15px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .emergency-reset {
+        background-color: #e74c3c;
+        color: white;
+        padding: 15px;
+        border-radius: 5px;
+        margin-top: 20px;
+        text-align: center;
+    }
+
+    .emergency-reset button {
+        background-color: white;
+        color: #e74c3c;
+        border: 2px solid white;
+        padding: 8px 15px;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .emergency-reset button:hover { background-color: #f8f8f8; }
+
+    /* Style untuk metode bayar */
+    .payment-method-section {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    .payment-method-section label {
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    /* Style untuk tombol per transaksi */
+    .transaction-actions {
+        margin-top: 10px;
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+    .transaction-actions button {
+        padding: 5px 10px;
+        font-size: 0.85em;
+        border-radius: 3px;
+    }
+    .btn-print { background-color: #9b59b6; }
+    .btn-print:hover { background-color: #8e44ad; }
+    .btn-whatsapp { background-color: #25d366; }
+    .btn-whatsapp:hover { background-color: #20b358; }
+
+    /* Style untuk pencarian master barang */
+    .search-section {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    /* Style untuk pencarian dan dropdown kategori transaksi */
+    .transaksi-search-section {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    /* Hasil pencarian barang */
+    #hasilPencarian, #hasilPencarianMaster {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        border-top: none;
+        background-color: white;
+        display: none;
+    }
+    #hasilPencarian .item-hasil, #hasilPencarianMaster .item-hasil {
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+    }
+    #hasilPencarian .item-hasil:hover, #hasilPencarianMaster .item-hasil:hover { background-color: #f8f9fa; }
+
+    /* Form & Input */
+    .flex { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px; align-items: center; }
+    input[type="text"], input[type="number"], input[type="password"], select, input[type="date"], input[type="datetime-local"] {
+      flex: 1;
+      min-width: 150px;
+      padding: 8px; margin: 5px 0;
+      border-radius: 4px; border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+    input:disabled { background-color: #f5f5f5; color: #666; }
+    button {
+      padding: 8px 12px;
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.9em;
+      transition: background-color 0.3s ease;
+    }
+    button:hover { background-color: #229a56; }
+    button:disabled { background-color: #95a5a6; cursor: not-allowed; }
+    .delete-btn { background-color: #e74c3c; }
+    .delete-btn:hover { background-color: #c0392b; }
+    .edit-btn { background-color: #f39c12; }
+    .edit-btn:hover { background-color: #e67e22; }
+    .print-btn { background-color: #9b59b6; }
+    .print-btn:hover { background-color: #8e44ad; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background-color: #f2f2f2; font-weight: bold; color: #555; }
+    td { background-color: #fff; }
+
+    /* List (ul) - specifically for hutang */
+    #daftarHutang {
+        list-style: none;
+        padding: 0;
+    }
+    #daftarHutang > li {
+        background-color: #eaf2f8;
+        border: 1px solid #d4e6f1;
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    #daftarHutang > li .customer-summary {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+    #daftarHutang > li .customer-summary span { flex-grow: 1; }
+    #daftarHutang > li .customer-summary button {
+        margin-left: 10px;
+        background-color: #3498db;
+        padding: 6px 10px;
+        font-size: 0.85em;
+    }
+    #daftarHutang > li .customer-summary button:hover { background-color: #2980b9; }
+
+    #daftarHutang > li .hutang-details {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed #c0d3e0;
+        display: none;
+    }
+    #daftarHutang > li .hutang-details ul {
+        list-style: disc;
+        margin: 0;
+        padding-left: 20px;
+    }
+    #daftarHutang > li .hutang-details ul li {
+        background-color: #f9fcfd;
+        border: 1px solid #e0eff7;
+        padding: 8px 10px;
+        margin-bottom: 5px;
+        border-radius: 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        font-weight: normal;
+        color: #555;
+    }
+    #daftarHutang > li .hutang-details ul li .detail-info {
+        flex-grow: 1;
+        margin-bottom: 5px;
+    }
+    #daftarHutang > li .hutang-details ul li button {
+        background-color: #e74c3c;
+        padding: 5px 8px;
+        font-size: 0.8em;
+        align-self: flex-end;
+    }
+    #daftarHutang > li .hutang-details ul li button:hover { background-color: #c0392b; }
+
+    #totalTransaksi { font-weight: bold; color: #2c3e50; }
+    .kurang-bayar { color: red; font-weight: bold; }
+    .kembalian-info { color: green; font-weight: bold; }
+    .lunas-hutang-status { color: #27ae60; font-weight: bold; }
+
+    /* Bagian Login/Register */
+    #auth-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 80vh;
+        background-color: #ecf0f1;
+        border-radius: 8px;
+    }
+    #auth-form {
+        background-color: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        width: 300px;
+        text-align: center;
+    }
+    #auth-form h2 {
+        margin-bottom: 25px;
+        color: #34495e;
+        border-bottom: none;
+    }
+    #auth-form input {
+        width: calc(100% - 20px);
+        padding: 10px;
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    #auth-form button {
+        width: 100%;
+        padding: 10px;
+        background-color: #3498db;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 1.1em;
+        transition: background-color 0.3s ease;
+    }
+    #auth-form button:hover { background-color: #2980b9; }
+    #auth-form p {
+        margin-top: 15px;
+        font-size: 0.9em;
+        color: #555;
+    }
+    #auth-form a {
+        color: #3498db;
+        cursor: pointer;
+        text-decoration: none;
+    }
+    #auth-form a:hover { text-decoration: underline; }
+
+    /* User Management Section */
+    .user-card {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .user-info-card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .user-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    /* Style untuk informasi pembayaran di riwayat */
+    .payment-info {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 10px;
+        margin-top: 10px;
+        font-size: 0.9em;
+    }
+    .payment-info .payment-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+    .payment-info .payment-row:last-child { margin-bottom: 0; }
+
+    /* Style untuk summary harian dengan dibayar vs kurang bayar */
+    .daily-summary {
+        background-color: #e8f6f3;
+        border: 2px solid #1abc9c;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 15px 0;
+        font-weight: bold;
+    }
+    .daily-summary h4 {
+        margin: 0 0 10px 0;
+        color: #16a085;
+        border-bottom: 1px solid #16a085;
+        padding-bottom: 5px;
+    }
+    .daily-summary .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+    .daily-summary .summary-row:last-child { margin-bottom: 0; }
+    .daily-summary .summary-paid { color: #27ae60; }
+    .daily-summary .summary-unpaid { color: #e74c3c; }
+
+    /* Style untuk summary pengeluaran harian */
+    .expense-summary {
+        background-color: #ffeaa7;
+        border: 2px solid #fdcb6e;
+        border-radius: 8px;
+        padding: 15px;
+        margin: 15px 0;
+        font-weight: bold;
+    }
+    .expense-summary h4 {
+        margin: 0 0 10px 0;
+        color: #e17055;
+        border-bottom: 1px solid #e17055;
+        padding-bottom: 5px;
+    }
+    .expense-summary .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 5px;
+    }
+    .expense-summary .summary-row:last-child { margin-bottom: 0; }
+
+    /* Modal untuk input satuan */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.4);
+    }
+    .modal-content {
+        background-color: #fefefe;
+        margin: 15% auto;
+        padding: 20px;
+        border: none;
+        border-radius: 8px;
+        width: 350px;
+        text-align: center;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    .modal-content h3 {
+        color: #34495e;
+        margin-bottom: 20px;
+    }
+    .modal-content select, .modal-content input {
+        width: 100%;
+        margin-bottom: 15px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+    .modal-content .modal-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+    }
+    .modal-content button {
+        flex: 1;
+        padding: 10px;
+    }
+
+    /* Print styles */
+    @media print {
+        nav, .no-print, section > button, .btn-group {
+             display: none !important; 
+        }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>APLIKASI TOKO NIFA </h1>
+  <nav id="main-nav" style="display: none;">
+    <button onclick="tampilkan('barang')">Master Barang</button>
+    <button onclick="tampilkan('customer')">Master Customer</button>
+    <button onclick="tampilkan('penjualan')">Transaksi Penjualan</button>
+    <button onclick="tampilkan('riwayat')">Riwayat Transaksi</button>
+    <button onclick="tampilkan('hutang')">Pencatatan Hutang</button>
+    <button onclick="tampilkan('pengeluaran')">Pengeluaran Kas</button>
+    <button id="userManagementBtn" onclick="tampilkan('userManagement')" style="display: none;">Manajemen User</button>
+    <button onclick="tampilkan('backup')">Backup/Restore</button>
+    <div class="user-info">
+        <span class="role-badge" id="userRoleBadge">USER</span>
+        Halo, <span id="loggedInUser"></span>!
+        <button onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <section id="auth-section">
+    <div id="auth-form">
+      <h2 id="auth-title">Login</h2>
+      <input type="text" id="username" placeholder="Username" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button id="auth-button" onclick="handleAuth()">Login</button>
+      <p id="auth-switch">Belum punya akun? <a href="#" onclick="showRegister()">Daftar di sini</a></p>
+      <div class="emergency-reset">
+        <p>Jika terjadi masalah login atau lupa password:</p>
+        <button onclick="emergencyReset()">Reset Emergency</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bagian Master Barang -->
+  <section id="barang">
+    <h2>Master Barang Sembako</h2>
+    <div class="search-section">
+      <input type="text" id="searchMasterBarang" placeholder="🔍 Cari nama barang..." oninput="loadTabelBarang()" autocomplete="off">
+    </div>
+    <div class="flex">
+      <input type="text" id="namaBarang" placeholder="Nama Barang">
+      <input type="text" id="kategoriBarang" placeholder="Kategori (manual)" list="kategoriList">
+      <datalist id="kategoriList">
+        <option value="Beras"></option><option value="Gula"></option><option value="Minyak Goreng"></option><option value="Tepung"></option><option value="Bumbu Dapur"></option><option value="Makanan Kaleng"></option><option value="Minuman"></option><option value="Sabun & Detergen"></option><option value="Rokok"></option><option value="Lainnya"></option>
+      </datalist>
+      <input type="number" id="stokBarang" placeholder="Stok" min="0">
+    </div>
+    <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 15px;">
+      <h4 style="margin-top: 0;">Harga per Satuan</h4>
+      <div class="flex"><label style="min-width: 80px; font-weight: bold;">PCS:</label><input type="number" id="hargaAgenPcs" placeholder="Harga Agen" min="0"><input type="number" id="hargaEcerPcs" placeholder="Harga Ecer" min="0"></div>
+      <div class="flex"><label style="min-width: 80px; font-weight: bold;">PACK:</label><input type="number" id="hargaAgenPack" placeholder="Harga Agen" min="0"><input type="number" id="hargaEcerPack" placeholder="Harga Ecer" min="0"></div>
+      <div class="flex"><label style="min-width: 80px; font-weight: bold;">DUS:</label><input type="number" id="hargaAgenDus" placeholder="Harga Agen" min="0"><input type="number" id="hargaEcerDus" placeholder="Harga Ecer" min="0"></div>
+      <div class="flex"><label style="min-width: 80px; font-weight: bold;">KARUNG:</label><input type="number" id="hargaAgenKarung" placeholder="Harga Agen" min="0"><input type="number" id="hargaEcerKarung" placeholder="Harga Ecer" min="0"></div>
+    </div>
+    <div class="flex">
+      <button onclick="tambahBarang()" id="btnTambahBarang">Tambah Barang</button>
+      <button onclick="updateBarang()" id="btnUpdateBarang" style="display: none; background-color: #f39c12;">Update Barang</button>
+      <button onclick="cancelEditBarang()" id="btnCancelEdit" style="display: none; background-color: #95a5a6;">Batal</button>
+    </div>
+    <table id="tabelBarang">
+      <thead><tr><th>Nama Barang</th><th>Kategori</th><th>Stok</th><th>Harga PCS (A/E)</th><th>Harga PACK (A/E)</th><th>Harga DUS (A/E)</th><th>Harga KARUNG (A/E)</th><th>Aksi</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Master Customer -->
+  <section id="customer">
+    <h2>Master Customer</h2>
+    <div class="flex">
+      <input type="text" id="namaCustomer" placeholder="Nama Customer"><input type="text" id="teleponCustomer" placeholder="No. Telepon"><input type="text" id="alamatCustomer" placeholder="Alamat"><button onclick="tambahCustomer()">Tambah Customer</button>
+    </div>
+    <table id="tabelCustomer">
+      <thead><tr><th>Nama Customer</th><th>Telepon</th><th>Alamat</th><th>Aksi</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Transaksi Penjualan -->
+  <section id="penjualan">
+    <h2>Transaksi Penjualan</h2>
+    <div class="flex">
+      <select id="customerSelect"><option value="">Pilih Customer (Opsional)</option></select><select id="tipeHarga"><option value="agen">Harga Agen</option><option value="ecer">Harga Ecer</option></select>
+    </div>
+    <div class="transaksi-search-section">
+      <div class="flex">
+        <input type="text" id="searchBarang" placeholder="🔍 Cari nama barang..." onkeyup="cariBarang()" autocomplete="off">
+        <select id="filterKategori" onchange="filterByKategori()">
+          <option value="">Semua Kategori</option><option value="Beras">Beras</option><option value="Gula">Gula</option><option value="Minyak Goreng">Minyak Goreng</option><option value="Tepung">Tepung</option><option value="Bumbu Dapur">Bumbu Dapur</option><option value="Makanan Kaleng">Makanan Kaleng</option><option value="Minuman">Minuman</option><option value="Sabun & Detergen">Sabun & Detergen</option><option value="Rokok">Rokok</option><option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+      <div id="hasilPencarian"></div>
+    </div>
+    <table id="keranjangTable">
+      <thead><tr><th>Nama Barang</th><th>Kategori</th><th>Satuan</th><th>Tipe Harga</th><th>Harga Satuan</th><th>Jumlah</th><th>Subtotal</th><th>Aksi</th></tr></thead>
+      <tbody id="keranjangBody"></tbody>
+    </table>
+    <div class="payment-method-section">
+      <label for="metodeBayar">Metode Pembayaran:</label><select id="metodeBayar" onchange="toggleBayarInput()"><option value="cash">Cash</option><option value="hutang">Hutang</option></select>
+    </div>
+    <div class="flex"><span>Total: <span id="totalTransaksi">Rp 0</span></span></div>
+    <div class="flex" id="bayarSection"><input type="number" id="bayar" placeholder="Jumlah bayar" oninput="hitungKembalian()"><span id="kembalianInfo"></span></div>
+    <button onclick="prosesPenjualan()" id="btnProsesPenjualan">Proses Penjualan</button>
+  </section>
+
+  <!-- Riwayat Transaksi -->
+  <section id="riwayat">
+    <h2>Riwayat Transaksi</h2>
+    <div class="flex">
+      <input type="date" id="filterTanggal" onchange="filterRiwayat()"><select id="filterCustomerRiwayat" onchange="filterRiwayat()"><option value="">Semua Customer</option></select>
+      <button onclick="resetFilter()">Reset Filter</button><button class="print-btn" onclick="printAllTransactions()">Cetak Semua</button>
+    </div>
+    <div id="riwayatTransaksi"></div>
+  </section>
+
+  <!-- Pencatatan Hutang -->
+  <section id="hutang">
+    <h2>Pencatatan Hutang</h2>
+    <div class="flex">
+      <select id="customerHutang" onchange="updateCustomerManual()"><option value="">Pilih Customer</option></select>
+      <input type="text" id="customerManual" placeholder="Atau ketik nama customer manual"><input type="datetime-local" id="tanggalHutang">
+      <input type="number" id="jumlahHutang" placeholder="Jumlah Hutang"><input type="text" id="keteranganHutang" placeholder="Keterangan">
+      <button onclick="tambahHutang()">Tambah Hutang</button>
+    </div>
+    <ul id="daftarHutang"></ul>
+  </section>
+
+  <!-- Pengeluaran Kas -->
+  <section id="pengeluaran">
+    <h2>Pengeluaran Kas</h2>
+    <div class="flex">
+      <input type="text" id="keteranganPengeluaran" placeholder="Keterangan"><input type="number" id="jumlahPengeluaran" placeholder="Jumlah">
+      <button onclick="tambahPengeluaran()">Tambah Pengeluaran</button>
+    </div>
+    <div id="expenseSummaryContainer"></div>
+    <table id="tabelPengeluaran">
+      <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jumlah</th><th>User</th><th>Aksi</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Manajemen User -->
+  <section id="userManagement">
+    <h2>Manajemen User</h2>
+    <div class="warning-message">Fitur ini hanya tersedia untuk Administrator</div>
+    <div class="flex">
+      <input type="text" id="newUsername" placeholder="Username"><input type="password" id="newPassword" placeholder="Password">
+      <select id="newUserRole"><option value="user">User</option><option value="admin">Admin</option></select>
+      <button onclick="tambahUser()">Tambah User</button>
+    </div>
+    <div id="userList"></div>
+  </section>
+
+  <!-- Backup/Restore -->
+  <section id="backup">
+    <h2>Backup/Restore Data</h2>
+    <div class="warning-message">💾 <strong>PENTING:</strong> Backup rutin untuk melindungi data barang dan harga Anda!</div>
+    <div class="flex">
+      <button onclick="backupData()">🔽 Download Backup</button><button onclick="document.getElementById('restoreFile').click()">🔼 Upload Restore</button>
+      <input type="file" id="restoreFile" style="display: none;" accept=".json" onchange="restoreData(this)">
+    </div>
+    <div id="backupInfo"></div>
+    <div style="margin-top: 20px;">
+      <h3>Informasi Data:</h3>
+      <table style="width: 100%; border-collapse: collapse;">
+        <tr><td style="border: 1px solid #ddd; padding: 8px;">📦 Jumlah Barang:</td><td style="border: 1px solid #ddd; padding: 8px;" id="infoBarang">0</td></tr>
+        <tr><td style="border: 1px solid #ddd; padding: 8px;">👥 Jumlah Customer:</td><td style="border: 1px solid #ddd; padding: 8px;" id="infoCustomer">0</td></tr>
+        <tr><td style="border: 1px solid #ddd; padding: 8px;">🧾 Jumlah Transaksi:</td><td style="border: 1px solid #ddd; padding: 8px;" id="infoTransaksi">0</td></tr>
+        <tr><td style="border: 1px solid #ddd; padding: 8px;">💸 Jumlah Hutang:</td><td style="border: 1px solid #ddd; padding: 8px;" id="infoHutang">0</td></tr>
+        <tr><td style="border: 1px solid #ddd; padding: 8px;">👤 Jumlah User:</td><td style="border: 1px solid #ddd; padding: 8px;" id="infoUser">0</td></tr>
+      </table>
+    </div>
+    <div style="margin-top: 20px; padding: 15px; background-color: #e7f3ff; border-radius: 5px;">
+      <h4 style="margin-top: 0; color: #0056b3;">📋 Panduan Backup:</h4>
+      <ul style="margin: 0; padding-left: 20px;">
+        <li><strong>Download Backup:</strong> Simpan file JSON ke komputer/cloud</li><li><strong>Upload Restore:</strong> Pilih file backup untuk mengembalikan data</li>
+        <li><strong>Backup Otomatis:</strong> Data tersimpan di browser (LocalStorage)</li><li><strong>Rekomendasi:</strong> Backup setiap hari untuk keamanan data</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Modal untuk input satuan -->
+  <div id="satuanModal" class="modal">
+    <div class="modal-content">
+      <h3>Pilih Detail Barang</h3>
+      <div style="text-align: left; margin-bottom: 15px;"><strong>Barang:</strong> <span id="modalNamaBarang"></span><br><strong>Kategori:</strong> <span id="modalKategori"></span></div>
+      <label style="text-align: left; display: block; margin-bottom: 5px;">Satuan:</label><select id="satuanSelect"></select>
+      <label style="text-align: left; display: block; margin-bottom: 5px;">Tipe Harga:</label>
+      <select id="modalTipeHarga" onchange="updateModalHarga()"><option value="agen">Agen</option><option value="ecer">Ecer</option></select>
+      <div style="text-align: left; margin: 10px 0;"><strong>Harga:</strong> <span id="modalHarga">Rp 0</span></div>
+      <input type="number" id="jumlahInput" placeholder="Jumlah" min="1" value="1">
+      <div class="modal-buttons"><button onclick="tambahKeKeranjang()">Tambah</button><button onclick="tutupModal()">Batal</button></div>
+    </div>
+  </div>
+
+<script>
+    // VARIABEL GLOBAL
+    let barangData = JSON.parse(localStorage.getItem('barangData')) || [];
+    let customerData = JSON.parse(localStorage.getItem('customerData')) || [];
+    let transaksiData = JSON.parse(localStorage.getItem('transaksiData')) || [];
+    let hutangData = JSON.parse(localStorage.getItem('hutangData')) || [];
+    let pengeluaranData = JSON.parse(localStorage.getItem('pengeluaranData')) || [];
+    let userData = JSON.parse(localStorage.getItem('userData')) || [];
+    let keranjang = [];
+    let currentUser = null;
+    let isAuthenticated = false;
+    let selectedBarang = null;
+    let editingBarangId = null;
+
+    // FUNGSI WAKTU
+    function getIndonesianDateTime() {
+      const now = new Date();
+      const indonesianTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+      return indonesianTime.toISOString().slice(0, 19).replace('T', ' ');
+    }
+    function getIndonesianDate() {
+      const now = new Date();
+      const indonesianTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+      return indonesianTime.toISOString().slice(0, 10);
+    }
+    function getIndonesianDateTimeForInput() {
+      const now = new Date();
+      const indonesianTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+      return indonesianTime.toISOString().slice(0, 16);
+    }
+
+    // Inisialisasi admin default
+    if (userData.length === 0) {
+      userData.push({ id: 1, username: 'admin', password: 'admin123', nama: 'Administrator', role: 'admin' });
+      localStorage.setItem('userData', JSON.stringify(userData));
+    }
+
+    // --- FUNGSI AUTENTIKASI ---
+    function checkAuth() {
+      const savedUser = localStorage.getItem('currentUser');
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        isAuthenticated = true;
+        showMainApp();
+      } else {
+        showAuthForm();
+      }
+    }
+
+    function showAuthForm() {
+      document.getElementById('auth-section').style.display = 'flex';
+      document.getElementById('main-nav').style.display = 'none';
+      document.querySelectorAll('section:not(#auth-section)').forEach(section => {
+        section.style.display = 'none';
+      });
+    }
+
+    function showMainApp() {
+      document.getElementById('auth-section').style.display = 'none';
+      document.getElementById('main-nav').style.display = 'flex';
+      document.getElementById('loggedInUser').textContent = currentUser.nama;
+      document.getElementById('userRoleBadge').textContent = currentUser.role.toUpperCase();
+      document.getElementById('userRoleBadge').className = `role-badge ${currentUser.role}`;
+      
+      if (currentUser.role === 'admin') {
+        document.getElementById('userManagementBtn').style.display = 'block';
+      }
+      
+      document.getElementById('tanggalHutang').value = getIndonesianDateTimeForInput();
+      tampilkan('penjualan');
+    }
+
+    function showRegister() {
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('auth-title').textContent = 'Register';
+      document.getElementById('auth-button').textContent = 'Register';
+      document.getElementById('auth-button').onclick = handleRegister;
+      document.getElementById('auth-switch').innerHTML = 'Sudah punya akun? <a href="#" onclick="showLogin()">Login di sini</a>';
+    }
+
+    function showLogin() {
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('auth-title').textContent = 'Login';
+      document.getElementById('auth-button').textContent = 'Login';
+      document.getElementById('auth-button').onclick = handleAuth;
+      document.getElementById('auth-switch').innerHTML = 'Belum punya akun? <a href="#" onclick="showRegister()">Daftar di sini</a>';
+    }
+
+    function handleAuth() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      if (!username || !password) { alert('Username dan password harus diisi!'); return; }
+      const user = userData.find(u => u.username === username && u.password === password);
+      if (user) {
+        currentUser = user;
+        isAuthenticated = true;
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        showMainApp();
+      } else {
+        alert('Username atau password salah!');
+      }
+    }
+
+    function handleRegister() {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      if (!username || !password) { alert('Username dan password harus diisi!'); return; }
+      if (userData.find(u => u.username === username)) { alert('Username sudah digunakan!'); return; }
+      const newUser = { id: Date.now(), username: username, password: password, nama: username, role: 'user' };
+      userData.push(newUser);
+      localStorage.setItem('userData', JSON.stringify(userData));
+      alert('Registrasi berhasil! Silakan login.');
+      showLogin();
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      currentUser = null;
+      isAuthenticated = false;
+      showAuthForm();
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+    }
+
+    function emergencyReset() {
+      if (confirm('PERINGATAN: Ini akan menghapus SEMUA data dan user. Yakin?')) {
+        localStorage.clear();
+        location.reload();
+      }
+    }
+
+    // FUNGSI NAVIGASI
+    function tampilkan(sectionName) {
+      document.querySelectorAll('section:not(#auth-section)').forEach(section => {
+        section.style.display = 'none';
+      });
+      document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(sectionName).style.display = 'block';
+      const navButtons = document.querySelectorAll('#main-nav button');
+      navButtons.forEach(btn => {
+        if (btn.onclick && btn.onclick.toString().includes(`tampilkan('${sectionName}')`)) {
+          btn.classList.add('active');
+        }
+      });
+      if (sectionName === 'barang') loadTabelBarang();
+      else if (sectionName === 'customer') loadTabelCustomer();
+      else if (sectionName === 'penjualan') {
+        loadCustomerSelect();
+        document.getElementById('searchBarang').value = '';
+        document.getElementById('hasilPencarian').style.display = 'none';
+      } 
+      else if (sectionName === 'riwayat') { loadRiwayatTransaksi(); loadCustomerFilter(); }
+      else if (sectionName === 'hutang') { loadDaftarHutang(); loadCustomerHutang(); }
+      else if (sectionName === 'pengeluaran') loadTabelPengeluaran();
+      else if (sectionName === 'userManagement') {
+        if (currentUser.role === 'admin') loadUserList();
+        else { alert('Akses ditolak! Hanya admin.'); tampilkan('penjualan'); }
+      } 
+      else if (sectionName === 'backup') updateBackupInfo();
+    }
+
+    // --- BAGIAN MASTER BARANG ---
+    function tambahBarang() {
+      const nama = document.getElementById('namaBarang').value.trim();
+      const kategori = document.getElementById('kategoriBarang').value.trim();
+      const stok = parseInt(document.getElementById('stokBarang').value) || 0;
+      const hargaAgenPcs = parseFloat(document.getElementById('hargaAgenPcs').value) || 0;
+      const hargaEcerPcs = parseFloat(document.getElementById('hargaEcerPcs').value) || 0;
+      const hargaAgenPack = parseFloat(document.getElementById('hargaAgenPack').value) || 0;
+      const hargaEcerPack = parseFloat(document.getElementById('hargaEcerPack').value) || 0;
+      const hargaAgenDus = parseFloat(document.getElementById('hargaAgenDus').value) || 0;
+      const hargaEcerDus = parseFloat(document.getElementById('hargaEcerDus').value) || 0;
+      const hargaAgenKarung = parseFloat(document.getElementById('hargaAgenKarung').value) || 0;
+      const hargaEcerKarung = parseFloat(document.getElementById('hargaEcerKarung').value) || 0;
+      if (!nama || !kategori) { alert('Nama barang dan kategori harus diisi!'); return; }
+      const barangBaru = {
+        id: Date.now(), nama, kategori, stok,
+        harga: {
+          pcs: { agen: hargaAgenPcs, ecer: hargaEcerPcs }, pack: { agen: hargaAgenPack, ecer: hargaEcerPack },
+          dus: { agen: hargaAgenDus, ecer: hargaEcerDus }, karung: { agen: hargaAgenKarung, ecer: hargaEcerKarung }
+        }
+      };
+      barangData.push(barangBaru);
+      localStorage.setItem('barangData', JSON.stringify(barangData));
+      clearFormBarangInputs();
+      document.getElementById('searchMasterBarang').value = '';
+      loadTabelBarang();
+      alert('Barang berhasil ditambahkan!');
+    }
+    function clearFormBarangInputs() {
+      document.getElementById('namaBarang').value = ''; document.getElementById('kategoriBarang').value = '';
+      document.getElementById('stokBarang').value = ''; document.getElementById('hargaAgenPcs').value = '';
+      document.getElementById('hargaEcerPcs').value = ''; document.getElementById('hargaAgenPack').value = '';
+      document.getElementById('hargaEcerPack').value = ''; document.getElementById('hargaAgenDus').value = '';
+      document.getElementById('hargaEcerDus').value = ''; document.getElementById('hargaAgenKarung').value = '';
+      document.getElementById('hargaEcerKarung').value = '';
+    }
+    function loadTabelBarang() {
+      const tbody = document.querySelector('#tabelBarang tbody');
+      tbody.innerHTML = '';
+      const keyword = document.getElementById('searchMasterBarang').value.toLowerCase();
+      const filteredBarang = barangData.filter(b => b.nama.toLowerCase().includes(keyword) || b.kategori.toLowerCase().includes(keyword));
+      const sortedBarang = filteredBarang.sort((a, b) => b.id - a.id);
+      if (sortedBarang.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center;">Tidak ada barang ditemukan.</td></tr>`;
+        return;
+      }
+      sortedBarang.forEach(barang => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${barang.nama}</td><td>${barang.kategori}</td><td>${barang.stok}</td>
+          <td>Rp ${barang.harga.pcs.agen.toLocaleString()} / Rp ${barang.harga.pcs.ecer.toLocaleString()}</td>
+          <td>Rp ${barang.harga.pack.agen.toLocaleString()} / Rp ${barang.harga.pack.ecer.toLocaleString()}</td>
+          <td>Rp ${barang.harga.dus.agen.toLocaleString()} / Rp ${barang.harga.dus.ecer.toLocaleString()}</td>
+          <td>Rp ${barang.harga.karung.agen.toLocaleString()} / Rp ${barang.harga.karung.ecer.toLocaleString()}</td>
+          <td><button class="edit-btn" onclick="editBarang(${barang.id})">Edit</button><button class="delete-btn" onclick="hapusBarang(${barang.id})">Hapus</button></td>`;
+        tbody.appendChild(row);
+      });
+    }
+    function editBarang(id) {
+      const barang = barangData.find(b => b.id === id);
+      if (!barang) return;
+      document.getElementById('namaBarang').value = barang.nama; document.getElementById('kategoriBarang').value = barang.kategori;
+      document.getElementById('stokBarang').value = barang.stok; document.getElementById('hargaAgenPcs').value = barang.harga.pcs.agen;
+      document.getElementById('hargaEcerPcs').value = barang.harga.pcs.ecer; document.getElementById('hargaAgenPack').value = barang.harga.pack.agen;
+      document.getElementById('hargaEcerPack').value = barang.harga.pack.ecer; document.getElementById('hargaAgenDus').value = barang.harga.dus.agen;
+      document.getElementById('hargaEcerDus').value = barang.harga.dus.ecer; document.getElementById('hargaAgenKarung').value = barang.harga.karung.agen;
+      document.getElementById('hargaEcerKarung').value = barang.harga.karung.ecer;
+      document.getElementById('btnTambahBarang').style.display = 'none';
+      document.getElementById('btnUpdateBarang').style.display = 'inline-block';
+      document.getElementById('btnCancelEdit').style.display = 'inline-block';
+      editingBarangId = id; window.scrollTo(0, 0);
+    }
+    function updateBarang() {
+      if (!editingBarangId) return;
+      const nama = document.getElementById('namaBarang').value.trim();
+      const kategori = document.getElementById('kategoriBarang').value.trim();
+      const stok = parseInt(document.getElementById('stokBarang').value) || 0;
+      const hargaAgenPcs = parseFloat(document.getElementById('hargaAgenPcs').value) || 0;
+      const hargaEcerPcs = parseFloat(document.getElementById('hargaEcerPcs').value) || 0;
+      const hargaAgenPack = parseFloat(document.getElementById('hargaAgenPack').value) || 0;
+      const hargaEcerPack = parseFloat(document.getElementById('hargaEcerPack').value) || 0;
+      const hargaAgenDus = parseFloat(document.getElementById('hargaAgenDus').value) || 0;
+      const hargaEcerDus = parseFloat(document.getElementById('hargaEcerDus').value) || 0;
+      const hargaAgenKarung = parseFloat(document.getElementById('hargaAgenKarung').value) || 0;
+      const hargaEcerKarung = parseFloat(document.getElementById('hargaEcerKarung').value) || 0;
+      if (!nama || !kategori) { alert('Nama barang dan kategori harus diisi!'); return; }
+      const index = barangData.findIndex(b => b.id === editingBarangId);
+      if (index !== -1) {
+        barangData[index] = { ...barangData[index], nama, kategori, stok, 
+          harga: { pcs: { agen: hargaAgenPcs, ecer: hargaEcerPcs }, pack: { agen: hargaAgenPack, ecer: hargaEcerPack }, dus: { agen: hargaAgenDus, ecer: hargaEcerDus }, karung: { agen: hargaAgenKarung, ecer: hargaEcerKarung } }
+        };
+        localStorage.setItem('barangData', JSON.stringify(barangData));
+        cancelEditBarang();
+        document.getElementById('searchMasterBarang').value = '';
+        loadTabelBarang();
+        alert('Barang berhasil diupdate!');
+      }
+    }
+    function cancelEditBarang() {
+      clearFormBarangInputs();
+      document.getElementById('btnTambahBarang').style.display = 'inline-block';
+      document.getElementById('btnUpdateBarang').style.display = 'none';
+      document.getElementById('btnCancelEdit').style.display = 'none';
+      editingBarangId = null;
+    }
+    function hapusBarang(id) {
+      if (confirm('Yakin ingin menghapus barang ini?')) {
+        barangData = barangData.filter(b => b.id !== id);
+        localStorage.setItem('barangData', JSON.stringify(barangData));
+        loadTabelBarang();
+        alert('Barang berhasil dihapus!');
+      }
+    }
+
+    // --- BAGIAN CUSTOMER ---
+    function tambahCustomer(){const nama=document.getElementById("namaCustomer").value.trim(),telepon=document.getElementById("teleponCustomer").value.trim(),alamat=document.getElementById("alamatCustomer").value.trim();if(!nama)return void alert("Nama customer harus diisi!");const customerBaru={id:Date.now(),nama:nama,telepon:telepon,alamat:alamat};customerData.push(customerBaru),localStorage.setItem("customerData",JSON.stringify(customerData)),document.getElementById("namaCustomer").value="",document.getElementById("teleponCustomer").value="",document.getElementById("alamatCustomer").value="",loadTabelCustomer(),alert("Customer berhasil ditambahkan!")}
+    function loadTabelCustomer(){const tbody=document.querySelector("#tabelCustomer tbody");tbody.innerHTML="";const sortedCustomer=customerData.sort(((a,b)=>b.id-a.id));sortedCustomer.forEach((customer=>{const row=document.createElement("tr");row.innerHTML=`\n          <td>${customer.nama}</td>\n          <td>${customer.telepon}</td>\n          <td>${customer.alamat}</td>\n          <td>\n            <button class="delete-btn" onclick="hapusCustomer(${customer.id})">Hapus</button>\n          </td>\n        `,tbody.appendChild(row)}))}
+    function hapusCustomer(id){confirm("Yakin ingin menghapus customer ini?")&&(customerData=customerData.filter((c=>c.id!==id)),localStorage.setItem("customerData",JSON.stringify(customerData)),loadTabelCustomer(),alert("Customer berhasil dihapus!"))}
+    function loadCustomerSelect(){const select=document.getElementById("customerSelect");select.innerHTML='<option value="">Pilih Customer (Opsional)</option>',customerData.forEach((customer=>{const option=document.createElement("option");option.value=customer.id,option.textContent=customer.nama,select.appendChild(option)}))}
+    
+    // --- BAGIAN PENJUALAN ---
+    function cariBarang(){const keyword=document.getElementById("searchBarang").value.toLowerCase(),kategoriFilter=document.getElementById("filterKategori").value,hasilDiv=document.getElementById("hasilPencarian");if(keyword.length<1)return void(hasilDiv.style.display="none");let hasil=barangData.filter((barang=>barang.nama.toLowerCase().includes(keyword)));kategoriFilter&&(hasil=hasil.filter((barang=>barang.kategori===kategoriFilter))),hasil.length>0?(hasilDiv.innerHTML=hasil.map((barang=>`\n          <div class="item-hasil" onclick="pilihBarang(${barang.id})">\n            <span>${barang.nama} - ${barang.kategori}</span>\n          </div>\n        `)).join(""),hasilDiv.style.display="block"):(hasilDiv.innerHTML='<div class="item-hasil">Barang tidak ditemukan</div>',hasilDiv.style.display="block")}
+    function filterByKategori(){cariBarang()}
+    function pilihBarang(id){const barang=barangData.find((b=>b.id===id));barang&&(selectedBarang=barang,document.getElementById("modalNamaBarang").textContent=barang.nama,document.getElementById("modalKategori").textContent=barang.kategori,document.getElementById("satuanSelect").innerHTML="",["pcs","pack","dus","karung"].forEach((s=>{const tipeHarga=document.getElementById("tipeHarga").value;if(selectedBarang.harga[s]&&"number"==typeof selectedBarang.harga[s][tipeHarga]&&selectedBarang.harga[s][tipeHarga]>0){const option=document.createElement("option");option.value=s,option.textContent=s.toUpperCase(),document.getElementById("satuanSelect").appendChild(option)}})),document.getElementById("modalTipeHarga").value=document.getElementById("tipeHarga").value,updateModalHarga(),document.getElementById("satuanModal").style.display="block",document.getElementById("searchBarang").value="",document.getElementById("hasilPencarian").style.display="none",document.getElementById("jumlahInput").focus())}
+    function updateModalHarga(){if(selectedBarang){const satuan=document.getElementById("satuanSelect").value,tipeHarga=document.getElementById("modalTipeHarga").value;satuan&&selectedBarang.harga[satuan]&&"number"==typeof selectedBarang.harga[satuan][tipeHarga]?document.getElementById("modalHarga").textContent=`Rp ${selectedBarang.harga[satuan][tipeHarga].toLocaleString()}`:document.getElementById("modalHarga").textContent="Rp 0"}}
+    function tambahKeKeranjang(){if(selectedBarang){const satuan=document.getElementById("satuanSelect").value,tipeHarga=document.getElementById("modalTipeHarga").value,jumlah=parseInt(document.getElementById("jumlahInput").value)||1;if(!satuan||jumlah<=0)return void alert("Pilih satuan dan jumlah yang valid!");const harga=null===(e=selectedBarang.harga[satuan])||void 0===e?void 0:e[tipeHarga];var e;if("number"!=typeof harga||harga<=0)return void alert(`Harga untuk satuan ${satuan.toUpperCase()} dengan tipe harga ${tipeHarga} belum diatur atau tidak valid.`);const subtotal=harga*jumlah,itemKeranjang={id:Date.now(),barangId:selectedBarang.id,nama:selectedBarang.nama,kategori:selectedBarang.kategori,satuan:satuan,tipeHarga:tipeHarga,harga:harga,jumlah:jumlah,subtotal:subtotal};keranjang.push(itemKeranjang),updateKeranjang(),tutupModal()}}
+    function tutupModal(){document.getElementById("satuanModal").style.display="none",selectedBarang=null,document.getElementById("jumlahInput").value=1}
+    function updateKeranjang(){const tbody=document.getElementById("keranjangBody");tbody.innerHTML="";let total=0;keranjang.forEach(((item,index)=>{total+=item.subtotal;const row=document.createElement("tr");row.innerHTML=`\n          <td>${item.nama}</td>\n          <td>${item.kategori}</td>\n          <td>${item.satuan.toUpperCase()}</td>\n          <td>${"agen"===item.tipeHarga?"Agen":"Ecer"}</td>\n          <td>Rp ${item.harga.toLocaleString()}</td>\n          <td>${item.jumlah}</td>\n          <td>Rp ${item.subtotal.toLocaleString()}</td>\n          <td>\n            <button class="delete-btn" onclick="hapusItemKeranjang(${index})">Hapus</button>\n          </td>\n        `,tbody.appendChild(row)})),document.getElementById("totalTransaksi").textContent=`Rp ${total.toLocaleString()}`,hitungKembalian()}
+    function hapusItemKeranjang(index){keranjang.splice(index,1),updateKeranjang()}
+    function toggleBayarInput(){"hutang"===document.getElementById("metodeBayar").value?document.getElementById("bayarSection").style.display="none":document.getElementById("bayarSection").style.display="flex",hitungKembalian()}
+    function hitungKembalian(){const totalStr=document.getElementById("totalTransaksi").textContent.replace(/[^\d]/g,""),total=parseInt(totalStr)||0,bayar=parseInt(document.getElementById("bayar").value)||0,metode=document.getElementById("metodeBayar").value,kembalianInfo=document.getElementById("kembalianInfo");"hutang"===metode?kembalianInfo.innerHTML='<span class="lunas-hutang-status">💸 Akan dicatat sebagai hutang</span>':0===bayar?kembalianInfo.textContent="":bayar<total?kembalianInfo.innerHTML=`<span class="kurang-bayar">Kurang: Rp ${(total-bayar).toLocaleString()}</span>`:bayar>=total&&(kembalianInfo.innerHTML=`<span class="kembalian-info">Kembalian: Rp ${(bayar-total).toLocaleString()}</span>`)}
+    function prosesPenjualan(){if(0===keranjang.length)return void alert("Keranjang masih kosong!");const totalStr=document.getElementById("totalTransaksi").textContent.replace(/[^\d]/g,""),total=parseInt(totalStr)||0,customerId=document.getElementById("customerSelect").value,customerName=customerId?(null===(e=customerData.find((c=>c.id==customerId)))?void 0:e.nama)||"Unknown":"Cash Customer",metode=document.getElementById("metodeBayar").value,bayar=parseInt(document.getElementById("bayar").value)||0;var e;let statusPembayaran="lunas",kurangBayar=0;"hutang"===metode?(statusPembayaran="hutang",kurangBayar=total):bayar<total&&(statusPembayaran="kurang",kurangBayar=total-bayar);const transaksi={id:Date.now(),tanggal:getIndonesianDateTime(),customerId:customerId,customerName:customerName,items:[...keranjang],total:total,metodeBayar:metode,bayar:"hutang"===metode?0:bayar,kembalian:"hutang"===metode?0:Math.max(0,bayar-total),kurangBayar:kurangBayar,statusPembayaran:statusPembayaran,user:currentUser.nama};if(transaksiData.push(transaksi),localStorage.setItem("transaksiData",JSON.stringify(transaksiData)),"cash"===metode&&kurangBayar>0&&customerId){const hutangBaru={id:Date.now(),customerId:customerId,customerName:customerName,tanggal:getIndonesianDateTime(),jumlah:kurangBayar,keterangan:`Kurang bayar transaksi #${transaksi.id}`,user:currentUser.nama};hutangData.push(hutangBaru),localStorage.setItem("hutangData",JSON.stringify(hutangData))}if("hutang"===metode&&customerId){const hutangBaru={id:Date.now(),customerId:customerId,customerName:customerName,tanggal:getIndonesianDateTime(),jumlah:total,keterangan:`Transaksi hutang #${transaksi.id}`,user:currentUser.nama};hutangData.push(hutangBaru),localStorage.setItem("hutangData",JSON.stringify(hutangData))}keranjang.forEach((item=>{const barangIndex=barangData.findIndex((b=>b.id===item.barangId));-1!==barangIndex&&(barangData[barangIndex].stok=Math.max(0,barangData[barangIndex].stok-item.jumlah))})),localStorage.setItem("barangData",JSON.stringify(barangData)),alert("Transaksi berhasil diproses!"),keranjang=[],updateKeranjang(),document.getElementById("bayar").value="",document.getElementById("customerSelect").value="",document.getElementById("metodeBayar").value="cash",toggleBayarInput()}
+    
+    // --- BAGIAN RIWAYAT TRANSAKSI ---
+    function loadRiwayatTransaksi(){const container=document.getElementById("riwayatTransaksi");container.innerHTML="";const groupedTransaksi={},filteredData=getFilteredTransaksi();filteredData.forEach((transaksi=>{const tanggal=transaksi.tanggal.split(" ")[0];groupedTransaksi[tanggal]||(groupedTransaksi[tanggal]=[]),groupedTransaksi[tanggal].push(transaksi)})),Object.keys(groupedTransaksi).sort(((a,b)=>new Date(b)-new Date(a))).forEach((tanggal=>{const transaksiHari=groupedTransaksi[tanggal];let totalDibayar=0,totalKurangBayar=0;transaksiHari.forEach((t=>{"lunas"===t.statusPembayaran?totalDibayar+=t.total:(totalKurangBayar+=t.kurangBayar,t.bayar>0&&"cash"===t.metodeBayar&&(totalDibayar+=t.bayar))}));const summaryDiv=document.createElement("div");summaryDiv.className="daily-summary",summaryDiv.innerHTML=`\n          <h4>📅 ${tanggal} - ${transaksiHari.length} Transaksi</h4>\n          <div class="summary-row">\n            <span>💰 Total Dibayar (Cash):</span>\n            <span class="summary-paid">Rp ${totalDibayar.toLocaleString()}</span>\n          </div>\n          <div class="summary-row">\n            <span>💸 Total Belum Lunas:</span>\n            <span class="summary-unpaid">Rp ${totalKurangBayar.toLocaleString()}</span>\n          </div>\n          <div class="summary-row">\n            <span><strong>📊 Total Omzet Harian:</strong></span>\n            <span><strong>Rp ${(totalDibayar+totalKurangBayar).toLocaleString()}</strong></span>\n          </div>\n        `,container.appendChild(summaryDiv),transaksiHari.sort(((a,b)=>b.id-a.id)).forEach((transaksi=>{const transaksiDiv=document.createElement("div");transaksiDiv.style.cssText="background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; margin-bottom: 10px;";let statusBadge="";"lunas"===transaksi.statusPembayaran?statusBadge='<span style="background-color: #28a745; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8em;">LUNAS</span>':"hutang"===transaksi.statusPembayaran?statusBadge='<span style="background-color: #dc3545; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8em;">HUTANG</span>':statusBadge='<span style="background-color: #ffc107; color: black; padding: 2px 8px; border-radius: 10px; font-size: 0.8em;">KURANG BAYAR</span>',transaksiDiv.innerHTML=`\n            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">\n              <strong>Transaksi #${transaksi.id}</strong>\n              ${statusBadge}\n            </div>\n            <div style="margin-bottom: 10px;">\n              <strong>Tanggal:</strong> ${transaksi.tanggal}<br>\n              <strong>Customer:</strong> ${transaksi.customerName}<br>\n              <strong>User:</strong> ${transaksi.user}\n            </div>\n            <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">\n              <thead><tr style="background-color: #e9ecef;"><th style="border: 1px solid #dee2e6; padding: 5px;">Barang</th><th style="border: 1px solid #dee2e6; padding: 5px;">Satuan</th><th style="border: 1px solid #dee2e6; padding: 5px;">Harga</th><th style="border: 1px solid #dee2e6; padding: 5px;">Jumlah</th><th style="border: 1px solid #dee2e6; padding: 5px;">Subtotal</th></tr></thead>\n              <tbody>\n                ${transaksi.items.map((item=>`\n                  <tr><td style="border: 1px solid #dee2e6; padding: 5px;">${item.nama}</td><td style="border: 1px solid #dee2e6; padding: 5px;">${item.satuan.toUpperCase()}</td><td style="border: 1px solid #dee2e6; padding: 5px;">Rp ${item.harga.toLocaleString()}</td><td style="border: 1px solid #dee2e6; padding: 5px;">${item.jumlah}</td><td style="border: 1px solid #dee2e6; padding: 5px;">Rp ${item.subtotal.toLocaleString()}</td></tr>\n                `)).join("")}\n              </tbody>\n            </table>\n            <div class="payment-info">\n              <div class="payment-row"><span><strong>Total:</strong></span><span><strong>Rp ${transaksi.total.toLocaleString()}</strong></span></div>\n              <div class="payment-row"><span>Dibayar:</span><span>Rp ${transaksi.bayar.toLocaleString()}</span></div>\n              ${transaksi.kembalian>0?`<div class="payment-row"><span>Kembalian:</span><span style="color: #28a745;">Rp ${transaksi.kembalian.toLocaleString()}</span></div>`:""}\n              ${transaksi.kurangBayar>0?`<div class="payment-row"><span>Kurang Bayar:</span><span style="color: #dc3545; font-weight: bold;">Rp ${transaksi.kurangBayar.toLocaleString()}</span></div>`:""}\n            </div>\n            <div class="transaction-actions"><button class="btn-print" onclick="printTransaksi(${transaksi.id})">🖨️ Print</button><button class="btn-whatsapp" onclick="shareWhatsApp(${transaksi.id})">🔗 Bagikan</button></div>\n          `,container.appendChild(transaksiDiv)}))})),0===filteredData.length&&(container.innerHTML='<div style="text-align: center; padding: 20px; color: #666;">Tidak ada transaksi ditemukan</div>')}
+    function getFilteredTransaksi(){let filtered=[...transaksiData];const tanggalFilter=document.getElementById("filterTanggal").value,customerFilter=document.getElementById("filterCustomerRiwayat").value;return tanggalFilter&&(filtered=filtered.filter((t=>t.tanggal.startsWith(tanggalFilter)))),customerFilter&&(filtered=filtered.filter((t=>t.customerId==customerFilter))),filtered}
+    function filterRiwayat(){loadRiwayatTransaksi()}
+    function resetFilter(){document.getElementById("filterTanggal").value="",document.getElementById("filterCustomerRiwayat").value="",loadRiwayatTransaksi()}
+    function loadCustomerFilter(){const select=document.getElementById("filterCustomerRiwayat");select.innerHTML='<option value="">Semua Customer</option>',customerData.forEach((customer=>{const option=document.createElement("option");option.value=customer.id,option.textContent=customer.nama,select.appendChild(option)}))}
+
+    // --- [FUNGSI DIPERBAIKI] FUNGSI PRINT DAN WHATSAPP ---
+
+    function generateReceiptHTML(transaksi) {
+        let totalHutangCustomer = 0;
+        if (transaksi.customerId) {
+            totalHutangCustomer = hutangData
+                .filter(h => h.customerId == transaksi.customerId)
+                .reduce((sum, h) => sum + h.jumlah, 0);
+        }
+        let html = `
+            <div id="receipt-to-process" style="width: 300px; font-family: 'Courier New', monospace; font-size: 12px; color: #000; background-color: #fff; padding: 15px;">
+                <div style="text-align: center; margin-bottom: 15px;">
+                    <h3 style="margin: 0; font-size: 16px;">TOKO NIFA</h3>
+                    <p style="margin: 0; font-size: 10px;">JLN. FATAHILLAH LINK. SAMBILAWANG</p>
+                    <p style="margin: 0; font-size: 10px;">NO TELPON: 083812976120</p>
+                </div>
+                <hr style="border: 0; border-top: 1px dashed #000;">
+                <p style="margin: 5px 0;">No Trans: ${transaksi.id}</p>
+                <p style="margin: 5px 0;">Tanggal: ${transaksi.tanggal}</p>
+                <p style="margin: 5px 0;">Customer: ${transaksi.customerName}</p>
+                <p style="margin: 5px 0;">Kasir: ${transaksi.user}</p>
+                <hr style="border: 0; border-top: 1px dashed #000;">
+                <table style="width: 100%; font-size: 12px; border-collapse: collapse;">
+                    <tbody>
+                        ${transaksi.items.map(item => `
+                            <tr><td colspan="2" style="padding: 2px 0;">${item.nama} (${item.satuan.toUpperCase()})</td></tr>
+                            <tr>
+                                <td style="padding: 2px 0;">&nbsp;&nbsp;${item.jumlah} x @${item.harga.toLocaleString()}</td>
+                                <td style="text-align: right; padding: 2px 0;">${item.subtotal.toLocaleString()}</td>
+                            </tr>`).join('')}
+                    </tbody>
+                </table>
+                <hr style="border: 0; border-top: 1px dashed #000;">
+                <p style="text-align: right; margin: 5px 0;">Total : <strong>Rp ${transaksi.total.toLocaleString()}</strong></p>
+                <p style="text-align: right; margin: 5px 0;">Bayar : Rp ${transaksi.bayar.toLocaleString()}</p>
+                ${transaksi.kembalian > 0 ? `<p style="text-align: right; margin: 5px 0;">Kembali : Rp ${transaksi.kembalian.toLocaleString()}</p>` : ''}
+                ${transaksi.kurangBayar > 0 ? `<p style="text-align: right; margin: 5px 0; font-weight: bold;">Kurang Bayar : Rp ${transaksi.kurangBayar.toLocaleString()}</p>` : ''}
+        `;
+        if (totalHutangCustomer > 0) {
+            html += `
+                <hr style="border: 0; border-top: 1px solid #000; margin: 10px 0;">
+                <div style="text-align: center;">
+                    <h4 style="margin: 0; font-size: 14px; font-weight: bold;">SUBTOTAL HUTANG</h4>
+                    <p style="margin: 5px 0; font-size: 16px; font-weight: bold;">Rp ${totalHutangCustomer.toLocaleString()}</p>
+                </div>`;
+        }
+        html += `
+                <hr style="border: 0; border-top: 1px dashed #000; margin-top: 10px;">
+                <p style="text-align: center; margin-top: 15px;">Terima Kasih!</p>
+            </div>`;
+        return html;
+    }
+
+    function printTransaksi(id) {
+        const transaksi = transaksiData.find(t => t.id === id);
+        if (transaksi) {
+            const receiptHTML = generateReceiptHTML(transaksi);
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write('<html><head><title>Cetak Struk</title></head><body>');
+            printWindow.document.write(receiptHTML);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(function(){ printWindow.print(); printWindow.close(); }, 250);
+        }
+    }
+    
+    /**
+     * [SANGAT DIPERBAIKI] Menggunakan Web Share API untuk membagikan struk sebagai gambar.
+     * @param {number} id - ID Transaksi
+     */
+    async function shareWhatsApp(id) {
+        const transaksi = transaksiData.find(t => t.id === id);
+        if (!transaksi) return;
+
+        const tempContainer = document.createElement('div');
+        tempContainer.style.position = 'absolute';
+        tempContainer.style.left = '-9999px';
+        tempContainer.innerHTML = generateReceiptHTML(transaksi);
+        document.body.appendChild(tempContainer);
+        
+        try {
+            const canvas = await html2canvas(tempContainer.querySelector('#receipt-to-process'), { scale: 2.5 });
+
+            // Cek apakah Web Share API (level 2, untuk file) didukung
+            if (navigator.share && navigator.canShare) {
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                const file = new File([blob], `struk_${transaksi.id}.png`, { type: 'image/png' });
+                
+                if (navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        title: `Struk TOKO NIFA - Transaksi #${transaksi.id}`,
+                        text: `Struk untuk transaksi #${transaksi.id}`,
+                        files: [file],
+                    });
+                } else {
+                    // Jika tidak bisa share file, gunakan fallback
+                    throw new Error("Tidak bisa membagikan file.");
+                }
+            } else {
+                // Jika API tidak ada, gunakan fallback
+                throw new Error("API Share tidak didukung.");
+            }
+        } catch (error) {
+            console.warn("Share API Gagal atau tidak didukung:", error.message);
+            // --- Fallback (solusi cadangan) ---
+            alert("Gagal membagikan langsung. Buka halaman baru untuk download manual.");
+            const canvas = await html2canvas(tempContainer.querySelector('#receipt-to-process'), { scale: 2.5 });
+            const imageDataUrl = canvas.toDataURL('image/png');
+            const newTab = window.open();
+            newTab.document.write(`
+                <html>
+                    <head><title>Struk TOKO NIFA</title></head>
+                    <body style="font-family: Arial, sans-serif; margin:0; text-align:center; background-color:#e5e5e5; padding: 20px;">
+                        <h3>Download Struk Manual</h3>
+                        <p>Browser Anda tidak mendukung fitur berbagi langsung. Ikuti langkah ini:</p>
+                        <ol style="text-align:left; display:inline-block;">
+                            <li><strong>Tekan lama</strong> pada gambar di bawah, lalu pilih <strong>Download/Simpan Gambar</strong>.</li>
+                            <li>Buka aplikasi printer (misal: Bluetooth Print) atau WhatsApp.</li>
+                            <li>Bagikan gambar yang baru saja Anda simpan dari galeri.</li>
+                        </ol>
+                        <br><br>
+                        <a href="${imageDataUrl}" download="struk_${transaksi.id}.png" style="background-color:#27ae60; color:white; padding:10px 15px; border-radius:5px; text-decoration:none;">Klik di sini untuk Download</a>
+                        <br><br>
+                        <img src="${imageDataUrl}" style="max-width:95%; border: 2px solid #ccc; border-radius: 5px;">
+                    </body>
+                </html>
+            `);
+        } finally {
+            // Selalu hapus container sementara, baik berhasil maupun gagal
+            document.body.removeChild(tempContainer);
+        }
+    }
+
+    // --- FUNGSI LAINNYA ---
+    function printAllTransactions(){const filtered=getFilteredTransaksi();if(0===filtered.length)return void alert("Tidak ada transaksi untuk dicetak");let printContent='<div class="print-area"><h2 style="text-align: center;">LAPORAN TRANSAKSI</h2><p style="text-align: center;">Periode: '+(document.getElementById("filterTanggal").value||"Semua")+"</p><hr>";filtered.forEach((transaksi=>{printContent+=`<div style="margin-bottom: 20px; page-break-inside: avoid;"><h4>Transaksi #${transaksi.id}</h4><p>Tanggal: ${transaksi.tanggal} | Customer: ${transaksi.customerName} | Kasir: ${transaksi.user}</p><table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;"><thead><tr><th style="border: 1px solid #000; padding: 5px;">Item</th><th style="border: 1px solid #000; padding: 5px;">Qty</th><th style="border: 1px solid #000; padding: 5px;">Harga</th><th style="border: 1px solid #000; padding: 5px;">Total</th></tr></thead><tbody>${transaksi.items.map((item=>`<tr><td style="border: 1px solid #000; padding: 5px;">${item.nama} (${item.satuan.toUpperCase()})</td><td style="border: 1px solid #000; padding: 5px; text-align: right;">${item.jumlah}</td><td style="border: 1px solid #000; padding: 5px; text-align: right;">${item.harga.toLocaleString()}</td><td style="border: 1px solid #000; padding: 5px; text-align: right;">${item.subtotal.toLocaleString()}</td></tr>`)).join("")}</tbody></table><p><strong>Total: Rp ${transaksi.total.toLocaleString()}</strong> | Dibayar: Rp ${transaksi.bayar.toLocaleString()} | ${transaksi.kurangBayar>0?`Kurang: Rp ${transaksi.kurangBayar.toLocaleString()}`:`Kembalian: Rp ${transaksi.kembalian.toLocaleString()}`}</p><hr></div>`})),printContent+="</div>";const printWindow=window.open("","_blank");printWindow.document.write(`<html><head><title>Laporan Transaksi</title><style>body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; } table { width: 100%; border-collapse: collapse; } th, td { border: 1px solid #000; padding: 5px; } hr { border: 0; border-top: 1px solid #000; margin: 10px 0; } @media print { .page-break { page-break-before: always; } }</style></head><body>${printContent}</body></html>`),printWindow.document.close(),printWindow.print()}
+    function loadCustomerHutang(){const select=document.getElementById("customerHutang");select.innerHTML='<option value="">Pilih Customer</option>',customerData.forEach((customer=>{const option=document.createElement("option");option.value=customer.id,option.textContent=customer.nama,select.appendChild(option)}))}
+    function updateCustomerManual(){const select=document.getElementById("customerHutang"),manual=document.getElementById("customerManual");if(select.value){const customer=customerData.find((c=>c.id==select.value));manual.value=customer?customer.nama:""}else manual.value=""}
+    function tambahHutang(){const customerId=document.getElementById("customerHutang").value,customerManual=document.getElementById("customerManual").value.trim(),tanggal=document.getElementById("tanggalHutang").value,jumlah=parseFloat(document.getElementById("jumlahHutang").value),keterangan=document.getElementById("keteranganHutang").value.trim();if(!customerManual&&!customerId)return void alert("Pilih customer atau isi nama customer manual!");if(!jumlah||jumlah<=0)return void alert("Jumlah hutang harus diisi dan lebih dari 0!");if(!tanggal)return void alert("Tanggal harus diisi!");const customerName=customerManual||(customerId?(null===(e=customerData.find((c=>c.id==customerId)))?void 0:e.nama):"Unknown");var e;let finalCustomerId=customerId;if(!customerId&&customerManual){const existingCustomer=customerData.find((c=>c.nama.toLowerCase()===customerManual.toLowerCase()));if(existingCustomer)finalCustomerId=existingCustomer.id;else{const newCustomer={id:Date.now(),nama:customerManual,telepon:"",alamat:""};customerData.push(newCustomer),localStorage.setItem("customerData",JSON.stringify(customerData)),finalCustomerId=newCustomer.id,alert(`Customer baru "${customerManual}" telah ditambahkan.`),loadCustomerHutang(),loadCustomerSelect(),loadCustomerFilter()}}const hutangBaru={id:Date.now(),customerId:finalCustomerId,customerName:customerName,tanggal:tanggal.replace("T"," ")+":00",jumlah:jumlah,keterangan:keterangan||"Hutang manual",user:currentUser.nama};hutangData.push(hutangBaru),localStorage.setItem("hutangData",JSON.stringify(hutangData)),document.getElementById("customerHutang").value="",document.getElementById("customerManual").value="",document.getElementById("tanggalHutang").value=getIndonesianDateTimeForInput(),document.getElementById("jumlahHutang").value="",document.getElementById("keteranganHutang").value="",loadDaftarHutang(),alert("Hutang berhasil ditambahkan!")}
+    function loadDaftarHutang(){const daftarUl=document.getElementById("daftarHutang");daftarUl.innerHTML="";const groupedHutang={};hutangData.forEach((hutang=>{groupedHutang[hutang.customerName]||(groupedHutang[hutang.customerName]=[]),groupedHutang[hutang.customerName].push(hutang)}));const sortedCustomerNames=Object.keys(groupedHutang).sort();sortedCustomerNames.forEach((customerName=>{const hutangCustomer=groupedHutang[customerName],totalHutang=hutangCustomer.reduce(((sum,h)=>sum+h.jumlah),0),li=document.createElement("li");li.innerHTML=`<div class="customer-summary" onclick="toggleHutangDetails('${customerName}')"><span>${customerName}</span><span>Total: Rp ${totalHutang.toLocaleString()}</span><button onclick="event.stopPropagation(); lunasiSemuaHutang('${customerName}')">Lunasi Semua</button></div><div class="hutang-details" id="details-${customerName}"><ul>${hutangCustomer.map((hutang=>`<li><div class="detail-info"><strong>Rp ${hutang.jumlah.toLocaleString()}</strong><br>${hutang.tanggal}<br>${hutang.keterangan}<br><small>oleh: ${hutang.user}</small></div><button class="delete-btn" onclick="lunasiHutang(${hutang.id})">Lunasi</button></li>`)).join("")}</ul></div>`,daftarUl.appendChild(li)})),0===sortedCustomerNames.length&&(daftarUl.innerHTML='<li style="text-align: center; color: #666; padding: 10px;">Tidak ada catatan hutang.</li>')}
+    function toggleHutangDetails(customerName){const details=document.getElementById(`details-${customerName}`);details&&(details.style.display="block"===details.style.display?"none":"block")}
+    function lunasiHutang(id){confirm("Yakin ingin melunasi hutang ini?")&&(hutangData=hutangData.filter((h=>h.id!==id)),localStorage.setItem("hutangData",JSON.stringify(hutangData)),loadDaftarHutang(),alert("Hutang berhasil dilunasi!"))}
+    function lunasiSemuaHutang(customerName){confirm(`Yakin ingin melunasi semua hutang ${customerName}?`)&&(hutangData=hutangData.filter((h=>h.customerName!==customerName)),localStorage.setItem("hutangData",JSON.stringify(hutangData)),loadDaftarHutang(),alert("Semua hutang berhasil dilunasi!"))}
+    function tambahPengeluaran(){const keterangan=document.getElementById("keteranganPengeluaran").value.trim(),jumlah=parseFloat(document.getElementById("jumlahPengeluaran").value);if(!keterangan||!jumlah||jumlah<=0)return void alert("Keterangan dan jumlah harus diisi dengan benar!");const pengeluaranBaru={id:Date.now(),tanggal:getIndonesianDateTime(),keterangan:keterangan,jumlah:jumlah,user:currentUser.nama};pengeluaranData.push(pengeluaranBaru),localStorage.setItem("pengeluaranData",JSON.stringify(pengeluaranData)),document.getElementById("keteranganPengeluaran").value="",document.getElementById("jumlahPengeluaran").value="",loadTabelPengeluaran(),alert("Pengeluaran berhasil ditambahkan!")}
+    function loadTabelPengeluaran(){const tbody=document.querySelector("#tabelPengeluaran tbody");tbody.innerHTML="",loadExpenseSummary();const sortedPengeluaran=pengeluaranData.slice().sort(((a,b)=>{const dateA=new Date(a.tanggal.replace(" ","T")),dateB=new Date(b.tanggal.replace(" ","T"));return dateA.getTime()===dateB.getTime()?b.id-a.id:dateB-dateA}));if(0===sortedPengeluaran.length)return void(tbody.innerHTML='<tr><td colspan="5" style="text-align: center;">Tidak ada catatan pengeluaran.</td></tr>');sortedPengeluaran.forEach((pengeluaran=>{const row=document.createElement("tr");row.innerHTML=`<td>${pengeluaran.tanggal}</td><td>${pengeluaran.keterangan}</td><td>Rp ${pengeluaran.jumlah.toLocaleString()}</td><td>${pengeluaran.user}</td><td><button class="delete-btn" onclick="hapusPengeluaran(${pengeluaran.id})">Hapus</button></td>`,tbody.appendChild(row)}))}
+    function loadExpenseSummary(){const container=document.getElementById("expenseSummaryContainer");container.innerHTML="";const groupedExpenses={};pengeluaranData.forEach((expense=>{const tanggal=expense.tanggal.split(" ")[0];groupedExpenses[tanggal]||(groupedExpenses[tanggal]={total:0,count:0}),groupedExpenses[tanggal].total+=expense.jumlah,groupedExpenses[tanggal].count+=1}));const sortedDates=Object.keys(groupedExpenses).sort(((a,b)=>new Date(b)-new Date(a))),recentDates=sortedDates.slice(0,7);if(recentDates.length>0){const summaryDiv=document.createElement("div");summaryDiv.className="expense-summary",summaryDiv.innerHTML=`<h4>💰 Ringkasan Pengeluaran Harian (7 Hari Terakhir)</h4>${recentDates.map((tanggal=>{const data=groupedExpenses[tanggal];return`\n              <div class="summary-row">\n                <span>📅 ${tanggal} (${data.count} item):</span>\n                <span>Rp ${data.total.toLocaleString()}</span>\n              </div>\n            `})).join("")}\n          <div class="summary-row" style="border-top: 1px solid #e17055; padding-top: 5px; margin-top: 5px;">\n            <span><strong>📊 Total 7 Hari:</strong></span>\n            <span><strong>Rp ${recentDates.reduce(((sum,date)=>sum+groupedExpenses[date].total),0).toLocaleString()}</strong></span>\n          </div>\n        `,container.appendChild(summaryDiv)}}
+    function hapusPengeluaran(id){confirm("Yakin ingin menghapus pengeluaran ini?")&&(pengeluaranData=pengeluaranData.filter((p=>p.id!==id)),localStorage.setItem("pengeluaranData",JSON.stringify(pengeluaranData)),loadTabelPengeluaran(),alert("Pengeluaran berhasil dihapus!"))}
+    function tambahUser(){if("admin"!==currentUser.role)return void alert("Hanya admin yang dapat menambah user!");const username=document.getElementById("newUsername").value.trim(),password=document.getElementById("newPassword").value.trim(),role=document.getElementById("newUserRole").value;if(!username||!password)return void alert("Username dan password harus diisi!");if(userData.find((u=>u.username===username)))return void alert("Username sudah digunakan!");const userBaru={id:Date.now(),username:username,password:password,nama:username,role:role};userData.push(userBaru),localStorage.setItem("userData",JSON.stringify(userData)),document.getElementById("newUsername").value="",document.getElementById("newPassword").value="",loadUserList(),alert("User berhasil ditambahkan!")}
+    function loadUserList(){const container=document.getElementById("userList");container.innerHTML="",userData.forEach((user=>{const userDiv=document.createElement("div");userDiv.className="user-card",userDiv.innerHTML=`\n          <div class="user-info-card">\n            <strong>${user.nama}</strong><br>\n            <small>Username: ${user.username} | Role: ${user.role}</small>\n          </div>\n          <div class="user-actions">\n            ${"admin"!==user.username?`<button class="delete-btn" onclick="hapusUser(${user.id})">Hapus</button>`:'<span style="color: #666;">Protected</span>'}\n          </div>\n        `,container.appendChild(userDiv)}))}
+    function hapusUser(id){if("admin"!==currentUser.role)return void alert("Hanya admin yang dapat menghapus user!");const user=userData.find((u=>u.id===id));user&&"admin"===user.username?alert("User admin tidak dapat dihapus!"):confirm("Yakin ingin menghapus user ini?")&&(userData=userData.filter((u=>u.id!==id)),localStorage.setItem("userData",JSON.stringify(userData)),loadUserList(),alert("User berhasil dihapus!"))}
+    function backupData(){const data={barangData,customerData,transaksiData,hutangData,pengeluaranData,userData,backupDate:getIndonesianDateTime(),version:"1.0"},dataStr=JSON.stringify(data,null,2),dataBlob=new Blob([dataStr],{type:"application/json"}),link=document.createElement("a");link.href=URL.createObjectURL(dataBlob),link.download=`backup-sembako-${getIndonesianDate()}.json`,link.click(),alert("Backup berhasil didownload!")}
+    function restoreData(fileInput){const file=fileInput.files[0];if(file){if("application/json"!==file.type)return void alert("File harus berformat JSON!");if(confirm("PERINGATAN: Restore akan mengganti semua data yang ada. Lanjutkan?")){const reader=new FileReader;reader.onload=function(e){try{const data=JSON.parse(e.target.result);if(!data.barangData||!data.customerData||!data.transaksiData||!data.hutangData||!data.pengeluaranData||!data.userData)throw new Error("Format backup tidak valid!");localStorage.setItem("barangData",JSON.stringify(data.barangData)),localStorage.setItem("customerData",JSON.stringify(data.customerData)),localStorage.setItem("transaksiData",JSON.stringify(data.transaksiData)),localStorage.setItem("hutangData",JSON.stringify(data.hutangData)),localStorage.setItem("pengeluaranData",JSON.stringify(data.pengeluaranData)),localStorage.setItem("userData",JSON.stringify(data.userData)),alert(`Restore berhasil! Data dari backup tanggal ${data.backupDate||"tidak diketahui"} telah dipulihkan. Halaman akan dimuat ulang.`),location.reload()}catch(error){alert("Error restore data: "+error.message)}},reader.readAsText(file),fileInput.value=""}else fileInput.value=""}}
+    function updateBackupInfo(){document.getElementById("infoBarang").textContent=barangData.length,document.getElementById("infoCustomer").textContent=customerData.length,document.getElementById("infoTransaksi").textContent=transaksiData.length,document.getElementById("infoHutang").textContent=hutangData.length,document.getElementById("infoUser").textContent=userData.length,document.getElementById("backupInfo").innerHTML='<div style="margin-top: 15px; padding: 10px; background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 5px; color: #856404;">Silakan download backup terbaru secara manual.</div>'}
+
+    // INISIALISASI APLIKASI
+    window.onload = function() {
+      checkAuth();
+    };
+
+    window.onclick = function(event) {
+      const modal = document.getElementById('satuanModal');
+      if (modal && event.target === modal && modal.style.display === 'block') {
+        tutupModal();
+      }
+    };
+</script>
+</body>
+</html>
